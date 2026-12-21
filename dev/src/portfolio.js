@@ -22,7 +22,7 @@ function positionPreview() {
     previews.style.top = ''
     return
   }
-  const anchor = active.matches('button') ? active.parentElement : active
+  const anchor = active.matches('.preview-toggle') ? active.parentElement : active
   const rect = anchor.getBoundingClientRect()
   const height = previews.offsetHeight
   const width = previews.offsetWidth
@@ -41,7 +41,7 @@ function positionPreview() {
 function hidePreview() {
   if (!active) return
   document.getElementById(active.dataset.preview).hidden = true
-  if (active.matches('button')) active.setAttribute('aria-expanded', 'false')
+  if (active.matches('.preview-toggle')) active.setAttribute('aria-expanded', 'false')
   previews.hidden = true
   active = null
 }
@@ -51,7 +51,7 @@ function showPreview(trigger) {
   hidePreview()
   active = trigger
   document.getElementById(trigger.dataset.preview).hidden = false
-  if (trigger.matches('button')) trigger.setAttribute('aria-expanded', 'true')
+  if (trigger.matches('.preview-toggle')) trigger.setAttribute('aria-expanded', 'true')
   previews.hidden = false
   positionPreview()
 }
@@ -82,10 +82,24 @@ for (const row of document.querySelectorAll('[data-preview]')) {
       showPreview(row)
     }
   })
-  for (const event of ['blur', 'click']) {
-    row.addEventListener(event, () => { if (active === row) hidePreview() })
-  }
+  const dismiss = () => { if (active === row) hidePreview() }
+  row.addEventListener('blur', dismiss)
+  if (row.matches('a')) row.addEventListener('click', dismiss)
 }
+
+const biztech = document.querySelector('.case-link[data-preview="biztech"]')
+const dates = biztech.querySelector('.dates')
+const dateRange = dates.textContent
+let resetDates
+biztech.addEventListener('click', () => {
+  clearTimeout(resetDates)
+  dates.textContent = 'Coming soon'
+  dates.classList.add('pending')
+  resetDates = setTimeout(() => {
+    dates.textContent = dateRange
+    dates.classList.remove('pending')
+  }, 2500)
+})
 
 document.querySelector('.showcase').addEventListener('pointerenter', () => {
   if (active && getComputedStyle(previews).position === 'absolute') hidePreview()

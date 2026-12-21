@@ -204,6 +204,9 @@ h2 { font-size: 26px; font-weight: var(--weight-heading); letter-spacing: -.035e
   align-items: center;
   padding: 12px 0;
 }
+button.case-link { width: 100%; text-align: left; letter-spacing: inherit; }
+button.case-link svg { width: 18px; color: var(--secondary); justify-self: center; }
+button.case-link:hover svg, .dates.pending { color: var(--link-hover); }
 .timeline img {
   width: var(--icon);
   height: var(--icon);
@@ -215,7 +218,7 @@ h2 { font-size: 26px; font-weight: var(--weight-heading); letter-spacing: -.035e
   transition: transform .18s;
 }
 .case-link svg { transition: transform .18s; }
-.case-link:hover svg { transform: translateX(3px); color: var(--accent); }
+a.case-link:hover svg { transform: translateX(3px); color: var(--accent); }
 .position { display: grid; gap: 3px; color: var(--secondary); }
 .position strong { color: var(--text); }
 .position strong, .copy strong { line-height: 1.25; }
