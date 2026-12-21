@@ -1,0 +1,1 @@
+const e=document.querySelector("#theme"),t=document.documentElement;function a(){const d=t.dataset.theme==="dark"?"light":"dark";e.setAttribute("aria-label",`Switch to ${d} mode`)}a();e.addEventListener("click",()=>{t.dataset.theme=t.dataset.theme==="dark"?"light":"dark",a();try{localStorage.setItem("theme",t.dataset.theme)}catch{}});

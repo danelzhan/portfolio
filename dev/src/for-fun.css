@@ -1,0 +1,42 @@
+body { max-width: 680px; }
+.back { margin-left: auto; font-weight: var(--weight-label); }
+.back:hover, dt a:hover { color: var(--link-hover); }
+main { margin: clamp(44px, 8vh, 82px) 0 28px; }
+h1 { margin-bottom: 32px; }
+dl { margin: 0; border-block: 1px solid var(--rule); }
+dl > div {
+  --icon: 44px;
+  position: relative;
+  padding: 22px 36px 22px calc(var(--icon) + 18px);
+}
+dl > div + div { border-top: 1px dashed var(--rule); }
+dt { font-size: 19px; font-weight: var(--weight-heading); letter-spacing: -.025em; }
+dt img {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  width: var(--icon);
+  height: auto;
+  transition: transform .18s;
+}
+dt a::before { content: ""; position: absolute; inset: 0; }
+dt a::after {
+  content: "↗";
+  position: absolute;
+  top: 22px;
+  right: 2px;
+  color: var(--secondary);
+  font-weight: var(--weight-body);
+}
+dt a:is(:hover, :focus-visible)::after { color: var(--accent); }
+dd { color: var(--secondary); margin: 4px 0 0; text-wrap: pretty; }
+@media (hover: hover) {
+  dl > div:hover img { transform: translateY(-3px); }
+}
+@media (max-width: 520px) {
+  h1 { margin-bottom: 24px; }
+  dl > div { --icon: 34px; padding: 20px 0 20px 46px; }
+  dt { font-size: 17px; padding-right: 20px; }
+  dt img, dt a::after { top: 20px; }
+  dd { font-size: 14px; }
+}

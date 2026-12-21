@@ -1,3 +1,4 @@
+import { gsap } from "gsap";
 import './style.css'
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -33,7 +34,9 @@ function frame_camera() {
   });
 
 }
-window.frame_camera = frame_camera;
+const centerCamera = document.querySelector('#center-camera');
+centerCamera.addEventListener('click', frame_camera);
+centerCamera.disabled = false;
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -67,8 +70,8 @@ const return_button_profile = new Image();
 return_button_profile.src = 'return.png';
 const linkedin_button_profile = new Image();
 linkedin_button_profile.src = 'linkedin.png';
-const pfp = new Image();
-pfp.src = 'pfp.png';
+const desk = new Image();
+desk.src = 'desk.png';
 const restock = new Image();
 restock.src = 'restock.png';
 const drink_1 = new Image();
@@ -569,23 +572,16 @@ function profile_layer_1() {
   imgY = 648;
   ctx.drawImage(linkedin_button_profile, imgX, imgY, imgWidth, imgHeight);
 
-  imgWidth = 360;
-  imgHeight = 400;
-  imgX = 75;
-  imgY = -10;
-  ctx.drawImage(pfp, imgX, imgY, imgWidth, imgHeight);
+  ctx.drawImage(desk, 75, 75, 360, 240);
 
   ctx.fillStyle = text_color;
   ctx.font = "36px sans-serif";
   ctx.fillText("hi, 你好", 60, 385);
 
   ctx.font = font;
-  ctx.fillText("i'm currently a sophomore in the ", 60, 425);
-  ctx.fillText("university of british columbia, ", 60, 455);
-  ctx.fillText("studying computer engineering.", 60, 485);
-  ctx.fillText("whilst off campus, you can find me ", 60, 515);
-  ctx.fillText("being a big back, playing tennis,", 60, 545);
-  ctx.fillText("or on league of legends.", 60, 575);
+  ctx.fillText("I study computer engineering at UBC.", 60, 425);
+  ctx.fillText("Off campus, I play tennis and", 60, 455);
+  ctx.fillText("League of Legends.", 60, 485);
 
 }
 
@@ -638,12 +634,10 @@ function project_layer_1() {
 
   ctx.fillStyle = text_color;
   ctx.font = font;
-  ctx.fillText("Inspired by the gameplay and thematic ", 60, 360);
-  ctx.fillText("of Hwei from League of Legends,", 60, 390);
-  ctx.fillText("Hwei's Canvas is a 2D roguelike ", 60, 420);
-  ctx.fillText("centered on a custom symbol-drawing", 60, 450);
-  ctx.fillText("spell system, where players cast", 60, 480);
-  ctx.fillText("abilities by drawing predefined patterns.", 60, 510);
+  ctx.fillText("Draw symbols to cast spells in this", 60, 360);
+  ctx.fillText("2D roguelike. I built a gesture", 60, 390);
+  ctx.fillText("recognizer that maps each stroke", 60, 420);
+  ctx.fillText("to a spell.", 60, 450);
 
   canvasTexture.needsUpdate = true;
 
@@ -703,14 +697,10 @@ function project_layer_2() {
 
   ctx.fillStyle = text_color;
   ctx.font = font;
-  ctx.fillText("Spawn is a social media app that", 60, 360);
-  ctx.fillText("aims to make sponteneity easy.", 60, 390);
-  ctx.fillText("As an Android Developer, I worked ", 60, 420);
-  ctx.fillText("on the development cycle of the ", 60, 450);
-  ctx.fillText("Android version, creating dynamic ", 60, 480);
-  ctx.fillText("front-end pages, implmenting user ", 60, 510);
-  ctx.fillText("authentication, and connecting with ", 60, 540);
-  ctx.fillText("application backend. ", 60, 570);
+  ctx.fillText("Spawn helps friends make last-minute", 60, 360);
+  ctx.fillText("plans. I built the Android screens,", 60, 390);
+  ctx.fillText("implemented sign-in, and connected", 60, 420);
+  ctx.fillText("the app to the backend.", 60, 450);
 
   canvasTexture.needsUpdate = true;
 
@@ -733,7 +723,7 @@ function project_layer_3() {
 
   ctx.fillStyle = text_color;
   ctx.font = font;
-  ctx.fillText("Perscriptify", 50, 250);
+  ctx.fillText("Prescriptify", 50, 250);
 
   const return_button = new Image();
   return_button.onload = () => {
@@ -759,14 +749,10 @@ function project_layer_3() {
 
   ctx.fillStyle = text_color;
   ctx.font = font;
-  ctx.fillText("Prescriptify is a React, Flask, and ", 60, 360);
-  ctx.fillText("MongoDB app that helps users detect", 60, 390);
-  ctx.fillText("harmful drug and food interactions.", 60, 420);
-  ctx.fillText("It uses Gemini to simplify complex data", 60, 450);
-  ctx.fillText("into clear alerts and visual summaries,", 60, 480);
-  ctx.fillText("while Auth0 authentication and ", 60, 510);
-  ctx.fillText("encrypted storage keep user information ", 60, 540);
-  ctx.fillText("secure.", 60, 570);
+  ctx.fillText("Prescriptify flags potential food and", 60, 360);
+  ctx.fillText("drug interactions. It uses Gemini to", 60, 390);
+  ctx.fillText("summarize the data in plain language.", 60, 420);
+  ctx.fillText("Built with React, Flask, and MongoDB.", 60, 450);
 
   canvasTexture.needsUpdate = true;
 
@@ -826,15 +812,10 @@ function project_layer_4() {
 
   ctx.fillStyle = text_color;
   ctx.font = font;
-  ctx.fillText("At Hack the North, my team’s ", 60, 360);
-  ctx.fillText("SocialCRM won Best AI Agent for ", 60, 390);
-  ctx.fillText("building an end-to-end agentic system ", 60, 420);
-  ctx.fillText("that autonomously collected, analyzed,", 60, 450);
-  ctx.fillText("and reasoned over creator data. The ", 60, 480);
-  ctx.fillText("project stood out for its ability to turn ", 60, 510);
-  ctx.fillText("raw social content into structured,", 60, 540);
-  ctx.fillText("actionable insights with minimal", 60, 570);
-  ctx.fillText("human input.", 60, 600);
+  ctx.fillText("Our agent analyzes Instagram data", 60, 360);
+  ctx.fillText("to recommend campaign strategies.", 60, 390);
+  ctx.fillText("We won Best AI Agent at", 60, 420);
+  ctx.fillText("Hack the North.", 60, 450);
 
   canvasTexture.needsUpdate = true;
 

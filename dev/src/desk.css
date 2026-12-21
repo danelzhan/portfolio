@@ -1,0 +1,161 @@
+.desk-motion {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The two notches line up with the steam and ear in the 1536 × 1024 desk. */
+  .desk {
+    --flick: 0;
+    animation: twitch 9s steps(1) infinite;
+  }
+  .desk img {
+    --ear: calc(var(--flick) * 8.5%);
+    clip-path: polygon(0 0, 36.45% 0, 36.45% var(--ear), 42.3% var(--ear), 42.3% 0,
+      100% 0, 100% 100%, 0 100%, 0 55%, 21% 55%, 21% 40%, 0 40%);
+  }
+  .desk-motion { display: block; }
+  .ear { opacity: var(--flick); }
+  .blink { animation: blink 1.45s steps(1) infinite; }
+  .steam {
+    stroke: #997c89;
+    stroke-width: 14;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+  .steam path { animation: steam 3.8s steps(16) infinite; }
+  .steam path + path { animation-delay: -1.9s; stroke-width: 11; }
+
+  @keyframes steam {
+    0% { opacity: 0; transform: translateY(8px); }
+    30%, 55% { opacity: .82; }
+    100% { opacity: 0; transform: translate(-12px, -54px); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 0; }
+    60% { opacity: 1; }
+  }
+  @keyframes twitch {
+    0%, 39%, 42%, 100% { --flick: 0; }
+    37%, 41% { --flick: 1; }
+  }
+}
+
+.mug, .plant {
+  position: absolute;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.plant {
+  inset: 44% 4% 14% 72%;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 40%;
+}
+.mug {
+  left: 15.8%;
+  top: 62%;
+  transform: translate(-50%, -50%);
+  width: max(44px, 15%);
+  height: max(44px, 21%);
+}
+.mug::before {
+  content: "";
+  position: absolute;
+  top: 60%;
+  left: 59%;
+  transform: translate(-50%, -50%);
+  width: 20%;
+  aspect-ratio: 7 / 6;
+  background: #bc6244;
+  clip-path: polygon(0 17%, 14% 17%, 14% 0, 43% 0, 43% 17%, 57% 17%, 57% 0, 86% 0,
+    86% 17%, 100% 17%, 100% 50%, 86% 50%, 86% 67%, 71% 67%, 71% 83%, 57% 83%,
+    57% 100%, 43% 100%, 43% 83%, 29% 83%, 29% 67%, 14% 67%, 14% 50%, 0 50%);
+}
+.mug span, .plant span {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--page);
+  padding: 5px 10px;
+  white-space: nowrap;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: var(--weight-label);
+  pointer-events: none;
+  opacity: 0;
+}
+.mug:focus-visible span, .plant:focus-visible span { opacity: 1; }
+@media (hover: hover) {
+  .mug:hover span, .plant:hover span { opacity: 1; }
+}
+
+html:has(#coffee-break[open]) { overflow: hidden; }
+#coffee-break {
+  width: min(370px, 90vw);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 28px clamp(20px, 5vw, 32px) 20px;
+  color: var(--text);
+  background: var(--page);
+  box-shadow: 0 12px 64px #1b0d0333;
+}
+#coffee-break::backdrop {
+  background: #24170f66;
+  backdrop-filter: blur(4px);
+}
+#coffee-break form button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
+}
+#coffee-break form button:hover { background: var(--hover); }
+.cup {
+  display: block;
+  margin: 0 auto 10px;
+  width: 48px;
+  height: 42px;
+  stroke: none;
+}
+#coffee-title { text-align: center; }
+#coffee-break dl {
+  margin: 22px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+  font-size: clamp(14px, 4vw, 15px);
+}
+#coffee-break dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+}
+#coffee-break dt { color: var(--secondary); font-size: 13px; }
+#coffee-break dd { margin: 0; text-align: right; font-weight: var(--weight-label); }
+.play { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.play svg {
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--hover);
+  fill: var(--link-hover);
+  stroke: none;
+}
+.play:hover { color: var(--link-hover); }
+.play .pause-icon, .play.playing .play-icon { display: none; }
+.play.playing .pause-icon { display: block; }

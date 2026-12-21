@@ -2,14 +2,208 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/head_icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dzhan</title>
+    <meta name="description" content="Daniel Zhang, computer engineering student at UBC. Work at Leanpub and UBC BizTech, plus software projects." />
+    <title>Daniel Zhang · Software &amp; Hardware</title>
+    <link rel="icon" type="image/png" href="/head_icon.png" />
+    <link rel="stylesheet" href="/src/portfolio.css" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
+    <script type="module" src="/src/portfolio.js"></script>
   </head>
-  <body>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script> <!-- for camera transitions -->
-    <canvas id="app"></canvas>
-    <script type="module" src="/src/main.js"></script>
-    <button onclick="frame_camera()"><div style="position: absolute; z-index: 1;"><img width="45" src="frame.png"></div></button>
+  <body class="home">
+    <header>
+      <a class="logo" href="/" aria-label="Daniel Zhang, home"><img src="/head_icon.png" alt="张" width="40" height="43" /></a>
+      <div class="location">
+        <span class="light" aria-hidden="true"></span>
+        Vancouver, BC
+        <time id="clock"></time>
+      </div>
+      <button id="theme" aria-label="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.5A9 9 0 0 1 10.5 3.1 9 9 0 1 0 20.9 13.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="name">
+        <div>
+          <h1 id="name">Daniel Zhang<span>.</span></h1>
+          <p>I study computer engineering at UBC and build software, games, and robots.</p>
+          <div class="contact">
+            <a href="https://github.com/danelzhan">
+              <svg viewBox="0 0 24 24" class="brand" aria-hidden="true"><path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.4 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/danelzhan/">
+              <svg viewBox="0 0 24 24" class="brand" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm1.5 8.2h3.3V20H4.5zm1.65-5.3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8ZM10 9.2h3.2v1.5c.5-.9 1.6-1.8 3.2-1.8 3.4 0 4 2.2 4 5.1v6H17v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V20H10Z"/></svg>
+              LinkedIn
+            </a>
+            <a href="mailto:danielz4734@gmail.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+              Email
+            </a>
+          </div>
+        </div>
+        <div class="showcase">
+          <div class="desk">
+            <img src="/desk-poro.png" width="1536" height="1024" alt="Pixel art of a tabby sleeping on a vintage computer, with a Poro plushie and a potted Honeyfruit plant" fetchpriority="high" />
+            <svg class="desk-motion" viewBox="0 0 1536 1024" aria-hidden="true">
+              <g class="ear">
+                <path fill="#48200d" d="M552 59h17V48h25V37h28V26h39v34h-9v31h-15v8h-76V68h-9z"/>
+                <path fill="#ff9b47" d="M561 68h15V57h25V46h27V36h23v18h-9v41h-81z"/>
+                <path fill="#ffbc72" d="M576 63h26V52h28V42h15v11h-10v13h-50v9h-9z"/>
+                <path fill="#e77c69" d="M590 78V67h19V57h26v31h-15V78z"/>
+                <path fill="#ffad96" d="M621 63h14v25h-9V77h-5z"/>
+              </g>
+              <rect class="blink" x="645" y="450" width="84" height="27" fill="#19331c"/>
+              <g class="steam">
+                <path d="M245 554v-16h-9v-13h9v-9h12v-16h-10v-8h-12v-13h-9v-16h10v-10h11v-18h-9v-14"/>
+                <path d="M282 554v-20h-9v-12h9v-9h10v-15h-9v-10h-10v-14h9v-10h10v-14"/>
+              </g>
+            </svg>
+            <button type="button" class="mug" aria-haspopup="dialog" aria-controls="coffee-break">
+              <span>Coffee break</span>
+            </button>
+            <a class="plant" href="/for-fun/" aria-label="For fun projects">
+              <span>For fun →</span>
+            </a>
+            <svg class="snooze" viewBox="0 0 18 15" aria-hidden="true">
+              <path d="M0 0h10v2H8v2H6v2H4v2h6v2H0V8h2V6h2V4h2V2H0z"/>
+              <path d="M13 10h5v1h-1v1h-1v1h-1v1h3v1h-5v-1h1v-1h1v-1h1v-1h-3z"/>
+            </svg>
+          </div>
+          <div id="previews" hidden>
+            <div id="leanpub" hidden role="img" aria-label="Leanpub case study. I migrated over 30,000 books and reduced migration errors from 12% to zero.">
+              <div class="book">
+                <img src="/logos/leanpub.png" alt="" width="32" height="32" />
+                Leanpub’s backend<span>.</span>
+              </div>
+              <div class="results">
+                <b>30,000+</b> Books migrated
+                <b>12% → 0%</b> Migration errors
+              </div>
+            </div>
+            <div id="biztech" hidden role="img" aria-label="UBC BizTech. Coming soon.">
+              <div class="ticket">
+                <div><img src="/logos/ubc-biztech.png" alt="" width="24" height="24" /> UBC BizTech</div>
+                <b>Coming soon</b>
+                <small>Experiences Director</small>
+              </div>
+            </div>
+            <div id="ritit" hidden role="img" aria-label="Example of two people editing the same document in Ritit.">
+              <div class="editor-bar">ritit &nbsp; / &nbsp; notes.md</div>
+              <div class="document">
+                <div># Weekend plans<span class="cursor">Sam</span></div>
+                <div>– Coffee on Main</div>
+                <div>– <span class="typing">Bike the seawall</span><span class="cursor">Daniel</span></div>
+              </div>
+              <div class="editor-mode">INSERT <span>2 editors</span></div>
+            </div>
+            <div id="inference" hidden role="img" aria-label="The model learns to predict the next character from eight input characters. Each target is one character ahead.">
+              <b>Next-character prediction</b>
+              <div class="sequence">Input
+                <div><span>F</span><span>i</span><span>r</span><span>s</span><span>t</span><span>␣</span><span>C</span><span>i</span></div>
+              </div>
+              <div class="sequence">Target
+                <div><span>i</span><span>r</span><span>s</span><span>t</span><span>␣</span><span>C</span><span>i</span><span>t</span></div>
+              </div>
+            </div>
+            <img id="socialcrm" hidden src="/social_crm.jpg" alt="SocialCRM demo showing Instagram data imports, audience insights and AI campaign suggestions." />
+          </div>
+        </div>
+      </section>
+      <div class="collection">
+        <section id="work" aria-labelledby="work-title">
+          <h2 id="work-title">Work</h2>
+          <div class="timeline">
+            <div>
+              <a class="case-link" data-preview="leanpub" href="/leanpub/">
+                <img src="/logos/leanpub.png" width="48" height="48" alt="" />
+                <span class="position"><strong>Leanpub</strong> Software Engineer Intern</span>
+                <span class="dates">May – Aug 2026</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              </a>
+            </div>
+            <div>
+              <a class="case-link" data-preview="biztech" href="/biztech/">
+                <img src="/logos/ubc-biztech.png" width="48" height="48" alt="" />
+                <span class="position"><strong>UBC BizTech</strong> Experiences Director</span>
+                <span class="dates">Apr 2025 – Present</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="projects-title">
+          <h2 id="projects-title">Projects</h2>
+          <ul id="projects">
+            <li>
+              <a class="project" data-preview="ritit" href="https://github.com/danelzhan/ritit/">
+                <img src="/icons/ritit.svg" alt="" width="44" height="44" />
+                <span class="copy">
+                  <strong>Ritit</strong>
+                  <span class="summary">A collaborative Vim-style editor with offline support.</span>
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="project" data-preview="inference" href="https://github.com/danelzhan/distributed_llm_inference">
+                <img src="/icons/inference.svg" alt="" width="44" height="44" />
+                <span class="copy">
+                  <strong>Distributed LLM Inference</strong>
+                  <span class="summary">An experiment in splitting one model across multiple machines.</span>
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="project" data-preview="socialcrm" href="https://devpost.com/software/socialcrm">
+                <img src="/icons/socialcrm.svg" alt="" width="44" height="44" />
+                <span class="copy">
+                  <strong>SocialCRM</strong>
+                  <span class="summary">Instagram campaign analytics. Best AI Agent at Hack the North.</span>
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <span>© <span id="year"></span> Daniel Zhang <small class="signoff">gg wp</small></span>
+    </footer>
+    <dialog id="coffee-break" aria-labelledby="coffee-title">
+      <form method="dialog">
+        <button aria-label="Close coffee break" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </form>
+      <svg class="cup" viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#dc7642" d="M12 1h3v2h2V1h3v2h2v3h-2v2h-2v2h-4V8h-2V6h-2V3h2z"/>
+        <path fill="#683c29" d="M4 12h20v2h5v2h2v5h-2v2h-6v2h-3v2H8v-2H6v-2H4zm20 4v5h4v-5z" fill-rule="evenodd"/>
+        <path fill="#e6ae75" d="M6 14h16v8h-2v2h-2v1h-8v-1H8v-2H6z"/>
+        <path fill="#ffedce" d="M6 14h13v7h-2v2H8v-2H6z"/>
+      </svg>
+      <h2 id="coffee-title">Coffee break</h2>
+      <dl>
+        <div>
+          <dt>Desk radio</dt>
+          <dd>
+            <button class="play" aria-label="Play Rainy Afternoon">
+              Rainy Afternoon
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path class="play-icon" d="M6 4v12l10-6z"/><path class="pause-icon" d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg>
+            </button>
+            <audio src="/rainy-afternoon.mp3" preload="none" loop></audio>
+          </dd>
+        </div>
+        <div><dt>On screen</dt><dd>League of Legends</dd></div>
+        <div><dt>Off screen</dt><dd>Tennis</dd></div>
+      </dl>
+    </dialog>
   </body>
 </html>

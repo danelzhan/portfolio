@@ -1,6 +1,9 @@
-// vite.config.js
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/', // ✅ root of your custom domain
+  build: {
+    rollupOptions: {
+      input: ['index.html', 'leanpub/index.html', 'biztech/index.html', 'for-fun/index.html', 'vending.html'],
+    },
+  },
 })

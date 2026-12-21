@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Daniel Zhang’s Leanpub internship. Migrating 30,000+ Markua books, aggregating reading events in MySQL, and building Rails GraphQL APIs for iOS." />
+    <title>Leanpub · Backend engineering · Daniel Zhang</title>
+    <link rel="icon" type="image/png" href="/head_icon.png" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
+    <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+    <script type="module" crossorigin src="/assets/theme-CgVbySXl.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/theme-BSDO5HZH.css">
+    <link rel="stylesheet" crossorigin href="/assets/case-study-DcZxQNdv.css">
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/" aria-label="Daniel Zhang, home"><img src="/head_icon.png" alt="张" width="40" height="43" /></a>
+      <a class="back" href="/#work">← Back to work</a>
+      <button id="theme" aria-label="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.5A9 9 0 0 1 10.5 3.1 9 9 0 1 0 20.9 13.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </header>
+    <main>
+      <article>
+        <div class="cover">
+          <div class="byline">
+            <img src="/logos/leanpub.png" alt="" width="32" height="32" />
+            Software Engineer Intern <span>May – Aug 2026</span>
+          </div>
+          <h1>Leanpub<span>.</span></h1>
+          <p>I migrated legacy Markua books, built author analytics, and shipped sync and authentication for the iOS reader.</p>
+        </div>
+        <div class="outcomes" role="navigation" aria-label="Jump to a result">
+          <a href="#migration"><b>30,000+</b>Books migrated</a>
+          <a href="#validation"><b>12% → 0%</b>Migration error rate</a>
+          <a href="#analytics"><b>800+</b>Active authors</a>
+          <a href="#sync"><b>20K</b>Monthly active readers</a>
+        </div>
+        <div class="story">
+          <aside aria-label="Contents">
+            <a href="#migration">Book migration</a>
+            <a href="#validation">Render validation</a>
+            <a href="#analytics">Author analytics</a>
+            <a href="#sync">Cross-device sync</a>
+            <a href="#auth">iOS authentication</a>
+          </aside>
+          <div>
+            <section id="migration">
+              <h2>Migrating legacy Markua</h2>
+              <p>Older versions of Markua, Leanpub’s Markdown dialect, required a separate rendering server. I built a migration engine that converted those manuscripts to the current syntax so we could retire the server.</p>
+              <p>For unambiguous markup, I used <b>regex capture groups</b> to preserve the author’s text while replacing its delimiters. When a delimiter had different meanings across versions, a version-specific rule flagged the match and the engine generated alternative rewrites.</p>
+            </section>
+            <section id="validation">
+              <h2>Detecting silent formatting errors</h2>
+              <p>I compared each candidate’s rendered output with the original. In this example, both versions compile. Only one preserves the literal asterisks the tutorial asks readers to type.</p>
+              <fieldset>
+                <legend>Markdown tutorial</legend>
+                <input id="mistake" name="render" type="radio" checked />
+                <label for="mistake">Misread</label>
+                <input id="correct" name="render" type="radio" />
+                <label for="correct">Corrected</label>
+                <div class="page-sample">
+                  <small>Source</small>
+                  <code class="source"><span class="mistake">*hello*</span><span class="correct">&#96;*hello*&#96;</span></code>
+                  <small>Rendered output</small>
+                  <p>For italics, type <em class="mistake">hello</em><code class="correct">*hello*</code>.</p>
+                </div>
+                <p class="mistake">The parser consumes both asterisks as emphasis delimiters.</p>
+                <p class="correct">Backticks preserve both asterisks inside a code span.</p>
+              </fieldset>
+              <p>With these checks, the measured migration error rate fell from <b>12% to 0%</b>.</p>
+            </section>
+            <section id="analytics">
+              <h2>Aggregating reading events in MySQL</h2>
+              <p>I wrote <b>Solid Queue</b> jobs to group new reading events by book and increment per-book totals in <b>MySQL</b>.</p>
+              <figure>
+                <figcaption>Example · One batch of reading events</figcaption>
+                <pre><code><span>SELECT</span> book_id, COUNT(*) <span>AS</span> delta
+<span>FROM</span> batch_events
+<span>GROUP BY</span> book_id;</code></pre>
+                <p>For 18 events from book 42, the query returns one row with <code>book_id = 42</code> and <code>delta = 18</code>. The job adds 18 to that book’s stored count.</p>
+              </figure>
+              <p>The author dashboard reads a book’s stored totals through <b>GraphQL</b>. This avoids scanning the event history on every request. New activity appears after the job finishes.</p>
+            </section>
+            <section id="sync">
+              <h2>Merging concurrent annotations</h2>
+              <p>I built <b>Rails GraphQL APIs</b> to reconcile reading positions and annotations across iOS, web, and Kindle. Two devices can edit the same note offline. Overwriting the note with the last copy to arrive would discard one edit.</p>
+              <p>For annotations, I used a <b>Replicated Growable Array (RGA)</b>. Each insert references its predecessor’s stable ID, so earlier edits can shift character offsets without changing the insertion point.</p>
+              <fieldset class="sync-example">
+                <legend>Example · Two offline edits</legend>
+                <input id="local" name="sync" type="radio" checked />
+                <label for="local">Local edits</label>
+                <input id="merged" name="sync" type="radio" />
+                <label for="merged">After sync</label>
+                <div class="page-sample">
+                  <small>iOS · ID (8, 2)</small>
+                  <p>Review<mark> chapter 2</mark><mark class="remote"> tomorrow</mark></p>
+                  <small>Web · ID (8, 1)</small>
+                  <p>Review<mark class="remote"> chapter 2</mark><mark> tomorrow</mark></p>
+                </div>
+                <p class="before-sync">Each device inserts a phrase after “Review”. The example treats each phrase as one element.</p>
+                <p class="after-sync">Both inserts share a predecessor and a logical clock value of 8. The higher replica ID wins the tie, so both copies place “chapter 2” first.</p>
+              </fieldset>
+              <p class="reference"><a href="https://www.lip6.fr/Marc.Shapiro/papers/2011/Comprehensive-CRDTs-RR7506-2011-01.pdf#page=37">Shapiro et al., §3.5.1, Replicated Growable Array</a></p>
+            </section>
+            <section id="auth">
+              <h2>Removing shared secrets from iOS</h2>
+              <p>I replaced the shared secret embedded in the iOS app with <b>Apple App Attest</b> verification in the Rails GraphQL API.</p>
+              <p>I tracked revoked JWTs in <b>Redis</b>. Each refresh exchanged the current token for a new one, letting the API detect reuse of an old refresh token.</p>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer>
+      <a href="/#work">← Back to work</a>
+      <a href="/">Daniel Zhang</a>
+    </footer>
+  </body>
+</html>
