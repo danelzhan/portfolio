@@ -223,6 +223,9 @@ test('portfolio navigation', async t => {
   await page.waitForURL(url + '/leanpub/')
   assert.match(await page.locator('h1').textContent(), /Leanpub/)
   assert.deepEqual(await page.locator('.outcomes b').allTextContents(), ['30,000+', '12% → 0%', '800+', '20K'])
+  assert.match(await page.locator('#validation').innerText(), /LLM.*compare.*original and converted/)
+  assert.equal(await page.locator('#sync a').count(), 0)
+  assert.match(await page.locator('#auth').innerText(), /App Attest[\s\S]*Redis[\s\S]*refresh-token rotation/)
   for (const link of await page.locator('.outcomes a, aside a').all()) {
     assert.equal(await page.locator(await link.getAttribute('href')).count(), 1)
   }
@@ -233,6 +236,10 @@ test('portfolio navigation', async t => {
     const height = await page.evaluate(() => document.documentElement.scrollHeight)
     await page.setViewportSize({ width, height })
     await page.screenshot({ path: '.previews/leanpub-' + width + '.png' })
+    assert.ok(await page.locator('#analytics pre').evaluate(el => el.scrollWidth <= el.clientWidth))
+    if (width === 1440 || width === 390) {
+      await page.locator('#analytics').screenshot({ path: '.previews/analytics-' + width + '.png' })
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
   await page.setViewportSize({ width: 320, height: 860 })
@@ -245,8 +252,15 @@ test('portfolio navigation', async t => {
   assert.ok(await page.locator('.page-sample em').isVisible())
   const replicas = page.locator('.sync-example .page-sample p')
   assert.deepEqual(await replicas.allInnerTexts(), ['Review chapter 2', 'Review tomorrow'])
-  await page.getByText('After sync', { exact: true }).click()
+  await page.getByText('Last write', { exact: true }).click()
+  assert.deepEqual(await replicas.allInnerTexts(), ['Review tomorrow', 'Review tomorrow'])
+  assert.ok(await page.locator('.last-write').isVisible())
+  await page.getByText('RGA merge', { exact: true }).click()
   assert.deepEqual(await replicas.allInnerTexts(), ['Review chapter 2 tomorrow', 'Review chapter 2 tomorrow'])
+  assert.ok(await page.locator('.after-sync').isVisible())
+  await page.locator('.sync-example').screenshot({ path: '.previews/merge-mobile.png' })
+  await page.keyboard.press('ArrowLeft')
+  assert.ok(await page.locator('.last-write').isVisible())
   await page.keyboard.press('ArrowLeft')
   assert.ok(await page.locator('.before-sync').isVisible())
   await page.click('#theme')

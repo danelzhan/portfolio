@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Daniel Zhang’s Leanpub internship. Migrating 30,000+ Markua books, aggregating reading events in MySQL, and building Rails GraphQL APIs for iOS." />
+    <meta name="description" content="How I migrated 30,000+ Leanpub books, checked conversions with an LLM, built author analytics, merged offline edits and protected iOS book downloads." />
     <title>Leanpub · Backend engineering · Daniel Zhang</title>
     <link rel="icon" type="image/png" href="/head_icon.png" />
     <script>
@@ -14,7 +14,7 @@
     <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
     <script type="module" crossorigin src="/assets/theme-CqgU0_pT.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/theme-CPJxl6d2.css">
-    <link rel="stylesheet" crossorigin href="/assets/case-study-DcZxQNdv.css">
+    <link rel="stylesheet" crossorigin href="/assets/case-study-CvPupsdh.css">
   </head>
   <body>
     <header>
@@ -33,85 +33,121 @@
             Software Engineer Intern <span>May – Aug 2026</span>
           </div>
           <h1>Leanpub<span>.</span></h1>
-          <p>I migrated legacy Markua books, built author analytics, and shipped sync and authentication for the iOS reader.</p>
+          <p>How do you migrate over 30,000 books without changing what readers see? I built Leanpub’s migration engine and worked on author analytics, offline editing and iOS downloads.</p>
         </div>
         <div class="outcomes" role="navigation" aria-label="Jump to a result">
           <a href="#migration"><b>30,000+</b>Books migrated</a>
-          <a href="#validation"><b>12% → 0%</b>Migration error rate</a>
-          <a href="#analytics"><b>800+</b>Active authors</a>
+          <a href="#validation"><b>12% → 0%</b>Observed error rate</a>
+          <a href="#analytics"><b>800+</b>Authors served</a>
           <a href="#sync"><b>20K</b>Monthly active readers</a>
         </div>
         <div class="story">
           <aside aria-label="Contents">
-            <a href="#migration">Book migration</a>
-            <a href="#validation">Render validation</a>
-            <a href="#analytics">Author analytics</a>
-            <a href="#sync">Cross-device sync</a>
-            <a href="#auth">iOS authentication</a>
+            <a href="#migration">Markua migration</a>
+            <a href="#validation">LLM validation</a>
+            <a href="#analytics">Analytics pipeline</a>
+            <a href="#sync">Offline edits</a>
+            <a href="#auth">iOS downloads</a>
           </aside>
           <div>
             <section id="migration">
-              <h2>Migrating legacy Markua</h2>
-              <p>Older versions of Markua, Leanpub’s Markdown dialect, required a separate rendering server. I built a migration engine that converted those manuscripts to the current syntax so we could retire the server.</p>
-              <p>For unambiguous markup, I used <b>regex capture groups</b> to preserve the author’s text while replacing its delimiters. When a delimiter had different meanings across versions, a version-specific rule flagged the match and the engine generated alternative rewrites.</p>
+              <h2>Moving 30,000+ books off a legacy renderer</h2>
+              <p>Older versions of Markua, Leanpub’s Markdown dialect, needed a dedicated AWS rendering server. Keeping both renderers would leave the manuscripts untouched, but we’d have to maintain the legacy server for as long as a single book depended on it.</p>
+              <p>I built a migration engine to convert each manuscript once. Updating the syntax alone still left the old server responsible for generating some figures. I re-rendered the legacy diagrams too, which let us retire the server.</p>
+              <h3>How much of the language did I need to parse?</h3>
+              <p>A full parser could represent nested markup explicitly, but serializing the entire book again could change whitespace or formatting outside the migration. For local, unambiguous edits, I used <b>regex capture groups</b> to preserve the author’s text and rewrite just the delimiters.</p>
+              <p>The limit was context. The same delimiter could mean different things across specifications. I used <b>version-specific rules</b> to narrow the possible rewrites, then checked what each candidate actually rendered.</p>
             </section>
             <section id="validation">
-              <h2>Detecting silent formatting errors</h2>
-              <p>I compared each candidate’s rendered output with the original. In this example, both versions compile. Only one preserves the literal asterisks the tutorial asks readers to type.</p>
+              <h2>Finding errors in books that still compiled</h2>
+              <p>A source diff flags every intentional rewrite. A pixel diff also flags harmless changes such as a line wrapping one word earlier. The harder question was whether a change affected what a reader would understand or do.</p>
               <fieldset>
-                <legend>Markdown tutorial</legend>
+                <legend>Example · Literal asterisks</legend>
                 <input id="mistake" name="render" type="radio" checked />
                 <label for="mistake">Misread</label>
                 <input id="correct" name="render" type="radio" />
                 <label for="correct">Corrected</label>
                 <div class="page-sample">
-                  <small>Source</small>
+                  <small>Converted source fragment</small>
                   <code class="source"><span class="mistake">*hello*</span><span class="correct">&#96;*hello*&#96;</span></code>
                   <small>Rendered output</small>
                   <p>For italics, type <em class="mistake">hello</em><code class="correct">*hello*</code>.</p>
                 </div>
-                <p class="mistake">The parser consumes both asterisks as emphasis delimiters.</p>
-                <p class="correct">Backticks preserve both asterisks inside a code span.</p>
+                <p class="mistake">The original showed two literal asterisks. The new parser consumes them as emphasis delimiters, so the instruction loses the characters it teaches.</p>
+                <p class="correct">A code span preserves both asterisks. The reader sees the same sequence of characters as in the original book.</p>
               </fieldset>
-              <p>With these checks, the measured migration error rate fell from <b>12% to 0%</b>.</p>
+              <p>For a known case like the one above, an exact check for the two asterisks is cheap and repeatable. Across thousands of books, I couldn’t enumerate every way a formatting change might alter an instruction. I used an <b>LLM to compare the original and converted documents</b> after rendering and flag discrepancies for human review.</p>
+              <p>Keeping the rewrites rule-based made them reproducible. The model could catch issues outside those rules, but it could also miss an error or send a harmless change to review. With both checks in place, the <b>observed migration error rate fell from 12% to 0%</b> in the documents we checked.</p>
             </section>
             <section id="analytics">
-              <h2>Aggregating reading events in MySQL</h2>
-              <p>I wrote <b>Solid Queue</b> jobs to group new reading events by book and increment per-book totals in <b>MySQL</b>.</p>
+              <h2>Computing author metrics outside the request</h2>
+              <p>I launched Leanpub’s first dashboard for <b>800+ authors</b> to track readership, annotations and reading progress. Aggregating events on every page load would give authors fresh numbers, but query cost would grow with each book’s history.</p>
+              <h3>Where to do the work</h3>
+              <p>I used <b>Solid Queue</b> background jobs to precompute metrics in <b>MySQL</b>. The dashboard could read the last completed results even if workers fell behind. Authors would see older numbers until the next job finished.</p>
+              <p>Solid Queue fit Rails because it stores jobs in SQL. A Redis-backed queue like Sidekiq would move polling and job retrieval off the SQL database. With Solid Queue, adding workers can increase database load even before the aggregation queries run.</p>
+              <h3>What counts as one reader?</h3>
+              <p>A simple counter works for annotation events. Unique readership requires knowing whether a reader has already appeared for a given book. MySQL let me express that distinction with a grouping key.</p>
               <figure>
-                <figcaption>Example · One batch of reading events</figcaption>
-                <pre><code><span>SELECT</span> book_id, COUNT(*) <span>AS</span> delta
-<span>FROM</span> batch_events
-<span>GROUP BY</span> book_id;</code></pre>
-                <p>For 18 events from book 42, the query returns one row with <code>book_id = 42</code> and <code>delta = 18</code>. The job adds 18 to that book’s stored count.</p>
+                <figcaption>Example · Counting readers once per book</figcaption>
+                <p>Suppose one reader reaches 20%, adds two annotations and later reaches 60%. A second reader reaches 30%. Counting event rows would give five readers. Grouping by reader first gives two.</p>
+                <pre><code><span>WITH</span> per_reader <span>AS</span> (
+  <span>SELECT</span> book_id, reader_id,
+    MAX(progress_pct) <span>AS</span> peak,
+    SUM(kind = 'annotation')
+      <span>AS</span> notes
+  <span>FROM</span> reading_events
+  <span>GROUP BY</span> book_id, reader_id
+)
+<span>SELECT</span> book_id,
+  COUNT(*) <span>AS</span> readers,
+  SUM(notes) <span>AS</span> annotations,
+  AVG(peak) <span>AS</span> mean_progress
+<span>FROM</span> per_reader
+<span>GROUP BY</span> book_id</code></pre>
+                <p>This illustrative query returns <b>2 readers, 2 annotations and 45% mean progress</b>. The inner query keeps each reader’s furthest point. The outer query averages 60% and 30%, giving both readers equal weight.</p>
               </figure>
-              <p>The author dashboard reads a book’s stored totals through <b>GraphQL</b>. This avoids scanning the event history on every request. New activity appears after the job finishes.</p>
+              <p>The same issue arises between jobs. If a reader appears in two batches, adding the distinct counts from each batch double-counts that reader. The <code>(book_id, reader_id)</code> grouping has to span the reporting window.</p>
+              <h3>What the API should expose</h3>
+              <p>I exposed the stored metrics through <b>GraphQL</b>. A single REST endpoint would be straightforward to cache if every view needed the same summary. GraphQL lets a view request just the fields it displays. The extra responsibility is keeping the database work bounded when a query requests several metrics across many books.</p>
             </section>
             <section id="sync">
-              <h2>Merging concurrent annotations</h2>
-              <p>I built <b>Rails GraphQL APIs</b> to reconcile reading positions and annotations across iOS, web, and Kindle. Two devices can edit the same note offline. Overwriting the note with the last copy to arrive would discard one edit.</p>
-              <p>For annotations, I used a <b>Replicated Growable Array (RGA)</b>. Each insert references its predecessor’s stable ID, so earlier edits can shift character offsets without changing the insertion point.</p>
+              <h2>Merging offline edits to the same annotation</h2>
+              <p>Leanpub’s <b>20K monthly active readers</b> could annotate books across iOS, web and Kindle. A reader might edit a note on a flight, then edit the same note in a browser before the phone reconnects. The server sees the phone’s change last, even though the reader made it first.</p>
+              <p>Last-write-wins keeps storage simple, but accepting the last arrival would erase the browser edit. Rejecting stale writes would protect that edit and leave the reader to reconcile the two copies. I wanted both edits to survive a routine sync automatically.</p>
+              <h3>Why store the insertion point by ID?</h3>
+              <p>I implemented <b>RGA-style conflict resolution</b> in the Rails GraphQL APIs. A Replicated Growable Array gives each element a stable ID. An insert references the ID of its predecessor. If another device inserts text earlier in the note, the character offset shifts but that reference stays valid.</p>
               <fieldset class="sync-example">
-                <legend>Example · Two offline edits</legend>
+                <legend>Example · Concurrent inserts</legend>
                 <input id="local" name="sync" type="radio" checked />
                 <label for="local">Local edits</label>
+                <input id="overwrite" name="sync" type="radio" />
+                <label for="overwrite">Last write</label>
                 <input id="merged" name="sync" type="radio" />
-                <label for="merged">After sync</label>
+                <label for="merged">RGA merge</label>
                 <div class="page-sample">
                   <small>iOS · ID (8, 2)</small>
-                  <p>Review<mark> chapter 2</mark><mark class="remote"> tomorrow</mark></p>
+                  <p>Review<mark class="ios-edit"> chapter 2</mark><mark class="remote incoming"> tomorrow</mark></p>
                   <small>Web · ID (8, 1)</small>
-                  <p>Review<mark class="remote"> chapter 2</mark><mark> tomorrow</mark></p>
+                  <p>Review<mark class="ios-edit incoming"> chapter 2</mark><mark class="remote"> tomorrow</mark></p>
                 </div>
-                <p class="before-sync">Each device inserts a phrase after “Review”. The example treats each phrase as one element.</p>
-                <p class="after-sync">Both inserts share a predecessor and a logical clock value of 8. The higher replica ID wins the tie, so both copies place “chapter 2” first.</p>
+                <p class="before-sync">Both devices start with “Review”. Each inserts a phrase after the same element. For simplicity, each phrase counts as one insert.</p>
+                <p class="last-write">The web copy arrives last. Replacing the entire note loses “chapter 2” on both devices.</p>
+                <p class="after-sync">Both inserts survive. Both devices place “chapter 2” first, even though the web client saw “tomorrow” first.</p>
               </fieldset>
-              <p class="reference"><a href="https://www.lip6.fr/Marc.Shapiro/papers/2011/Comprehensive-CRDTs-RR7506-2011-01.pdf#page=37">Shapiro et al., §3.5.1, Replicated Growable Array</a></p>
+              <p>For inserts that share a predecessor, this example sorts by descending <code>(logical clock, replica ID)</code>. Both clocks read 8, so replica 2 comes first. Every device can compute the same result regardless of which change arrived first.</p>
+              <p>That convergence costs space. Each insert carries an ID and a predecessor reference. Even a deleted element may need a marker, called a <b>tombstone</b>, because an offline phone could still send an insert after it. A replica can safely discard the marker once it knows no pending edit needs that reference.</p>
             </section>
             <section id="auth">
-              <h2>Removing shared secrets from iOS</h2>
-              <p>I replaced the shared secret embedded in the iOS app with <b>Apple App Attest</b> verification in the Rails GraphQL API.</p>
-              <p>I tracked revoked JWTs in <b>Redis</b>. Each refresh exchanged the current token for a new one, letting the API detect reuse of an old refresh token.</p>
+              <h2>Protecting iOS book downloads</h2>
+              <p>For a book download, I needed to answer two separate questions. Did this request come from a genuine installation of the app? Is the reader’s session still valid?</p>
+              <h3>App Attest and the cost of a shared secret</h3>
+              <p>A secret embedded in the iOS binary gave every installation the same credential. Rotating it would limit the lifetime of a leaked copy, but the replacement would still ship to every client.</p>
+              <p>I removed the embedded secrets and integrated <a href="https://developer.apple.com/videos/play/wwdc2026/201/">Apple App Attest</a> into the Rails GraphQL API. The server verifies Apple’s attestation of an installation’s key. It can then check a signed assertion that binds a download request to a fresh challenge. That limits the scope of each key, at the cost of tracking installation keys and verifying assertions on the server.</p>
+              <h3>Why check Redis for a signed token?</h3>
+              <p>Validating a JWT locally avoids a network call, but a revoked token can still pass signature and expiry checks. Shorter lifetimes narrow that window and force more frequent refreshes. I tracked revoked JWTs in <b>Redis</b> so the API could reject a token before it expired. That puts a Redis lookup on the request path and makes its availability part of the authorization decision.</p>
+              <h3>What rotation adds</h3>
+              <p>With a reusable refresh token, a second exchange looks like normal activity. I implemented <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2">refresh-token rotation</a> so exchanging <code>R1</code> for <code>R2</code> invalidates <code>R1</code>. Presenting <code>R1</code> again signals reuse.</p>
+              <p>There’s a subtle failure case. If the server commits the exchange but the response never reaches the phone, a legitimate retry also presents <code>R1</code>. Rotation makes reuse detectable, but that signal alone can’t distinguish a dropped response from a stolen token.</p>
             </section>
           </div>
         </div>
