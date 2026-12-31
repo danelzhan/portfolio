@@ -92,6 +92,11 @@ test('portfolio navigation', async t => {
   await page.keyboard.press('Tab')
   assert.ok(await plant.evaluate(el => el === document.activeElement))
   assert.equal(await plant.locator('span').evaluate(el => getComputedStyle(el).opacity), '1')
+  const cat = page.getByRole('button', { name: 'Pet the cat' })
+  await page.keyboard.press('Tab')
+  assert.ok(await cat.evaluate(el => el === document.activeElement))
+  await page.keyboard.press('Enter')
+  assert.ok(await page.locator('.cat.happy').isVisible())
   for (const id of ids) {
     await page.keyboard.press('Tab')
     await page.locator('#' + id).waitFor({ state: 'visible' })
@@ -100,6 +105,7 @@ test('portfolio navigation', async t => {
   }
   await page.keyboard.press('Escape')
   assert.ok(await previews.isHidden())
+  assert.equal(await page.locator('#effects').count(), 0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1280, height: 900 })
   const desk = page.locator('.desk')
@@ -127,11 +133,11 @@ test('portfolio navigation', async t => {
   await page.mouse.click(art.x + art.width * .82, art.y + art.height * .78)
   await page.waitForURL(url + '/for-fun/')
   assert.equal(await page.locator('h1').textContent(), 'For fun.')
+  assert.deepEqual(await page.locator('dt').allInnerTexts(), ['BizBot', 'Hwei’s Canvas', 'Towndle'])
   assert.deepEqual(await page.locator('dt a').evaluateAll(links => links.map(a => a.href)), [
-    'https://github.com/danelzhan/Avio-s-Realm',
-    'https://github.com/danelzhan/SillyHacks',
+    'https://github.com/ubc-biztech/bizbot-firmware',
     'https://github.com/danelzhan/Hweis-Canvas',
-    'https://github.com/danelzhan/UnitySuperResolution',
+    'https://towndle.com/',
   ])
   await page.locator('dt img').evaluateAll(images => Promise.all(images.map(img => img.decode())))
   await page.mouse.move(0, 0)
@@ -148,6 +154,8 @@ test('portfolio navigation', async t => {
   const mobile = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 740 } })
   mobile.setDefaultTimeout(6000)
   await mobile.goto(url)
+  await mobile.locator('.cat').tap()
+  await mobile.screenshot({ path: '.previews/cat-mobile.png' })
   await mobile.locator('.mug').tap()
   await mobile.screenshot({ path: '.previews/coffee-mobile.png' })
   await mobile.getByRole('button', { name: 'Close coffee break' }).tap()

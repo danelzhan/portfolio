@@ -113,6 +113,14 @@ document.addEventListener('pointerdown', event => {
 window.addEventListener('scroll', positionPreview, { passive: true })
 window.addEventListener('resize', positionPreview)
 
+const cat = document.querySelector('.cat')
+let heartTimer
+cat.addEventListener('click', () => {
+  cat.classList.add('happy')
+  clearTimeout(heartTimer)
+  heartTimer = setTimeout(() => cat.classList.remove('happy'), 850)
+})
+
 const coffee = document.querySelector('#coffee-break')
 const music = coffee.querySelector('audio')
 const play = coffee.querySelector('.play')

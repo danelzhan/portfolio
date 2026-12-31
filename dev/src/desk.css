@@ -46,11 +46,33 @@
   }
 }
 
-.mug, .plant {
+.mug, .plant, .cat {
   position: absolute;
   border-radius: 10px;
   -webkit-tap-highlight-color: transparent;
 }
+.cat {
+  inset: 0 33% 74% 26%;
+  min-height: 44px;
+  border-radius: 45%;
+}
+.cat svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 15px;
+  fill: #e57250;
+  stroke: none;
+  opacity: 0;
+  transform: translate(-50%, -115%);
+  transition: opacity .14s, transform .3s ease-out;
+}
+.cat.happy svg { opacity: 1; transform: translate(-50%, -142%); }
+@media (hover: hover) {
+  .cat:hover svg { opacity: 1; }
+}
+.cat:focus-visible svg { opacity: 1; }
 .plant {
   inset: 44% 4% 14% 72%;
   min-width: 44px;
